@@ -136,7 +136,7 @@ const cmd = new Command('rollback')
         const rollbackSpinner = ora(`Rolling back to ${chalk.cyan(targetRelease)}...`).start();
         rollbackSpinner.stop();
 
-        const cmdStr = `bash /opt/dargo/rollback.sh "${cfg.app.name}" "${cfg.app.deployPath}" "${cfg.app.pm2AppName}" "${targetRelease}"`;
+        const cmdStr = `bash /opt/dargo/rollback.sh "${cfg.app.name}" "${cfg.app.deployPath}" "${cfg.app.pm2AppName}" "${targetRelease}" "${cfg.app.port || 3000}"`;
 
         console.log(chalk.magenta('---------------------------------------------------'));
         console.log(chalk.magenta(' STARTING ROLLBACK '));

@@ -167,7 +167,7 @@ const cmd = new Command('deploy')
         // but release.sh currently handles extraction to a temp folder. 
         // We will pass the full archive path as before.
         const legacyFlag = (opts.legacyPeerDeps || opts.remoteLegacyPeerDeps) ? 'true' : 'false';
-        const cmdStr = `bash /opt/dargo/release.sh "${remoteArchive}" "${cfg.app.name}" "${cfg.app.deployPath}" "${cfg.app.pm2AppName}" "${cfg.keepReleases || 3}" "${cfg.app.port}" "${legacyFlag}"`;
+        const cmdStr = `bash /opt/dargo/release.sh "${remoteArchive}" "${cfg.app.name}" "${cfg.app.deployPath}" "${cfg.app.pm2AppName}" "${cfg.keepReleases || 3}" "${cfg.app.port || 3000}" "${legacyFlag}"`;
 
         console.log(chalk.magenta('---------------------------------------------------'));
         console.log(chalk.magenta(' STARTING REMOTE RELEASE '));

@@ -61,7 +61,7 @@ const cmd = new Command('provision')
         const provisionSpinner = ora('Running remote provision script (requires sudo)...').start();
         provisionSpinner.stop();
         await ssh.execCommand(
-            `bash /opt/dargo/provision.sh ${cfg.app.name} ${cfg.app.deployPath} ${cfg.app.port} ${forceFlag} "${email}"`,
+            `bash /opt/dargo/provision.sh ${cfg.app.name} ${cfg.app.deployPath} ${cfg.app.port || 3000} ${forceFlag} "${email}"`,
             {
                 onStdout: (chunk) => process.stdout.write(chunk.toString('utf8')),
                 onStderr: (chunk) => process.stderr.write(chunk.toString('utf8'))
