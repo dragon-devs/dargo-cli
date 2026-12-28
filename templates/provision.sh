@@ -96,7 +96,7 @@ server {
   index index.html index.htm;
 
   location / {
-    proxy_pass http://127.0.0.1:3000;
+    proxy_pass http://127.0.0.1:REPLACE_PORT;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection 'upgrade';
@@ -105,7 +105,7 @@ server {
   }
 }
 EOF
-  sudo sed -i "s|REPLACE_APP|${APP}|g" "$NGINX_CONF"
+  sudo sed -i -e "s|REPLACE_APP|${APP}|g" -e "s|REPLACE_PORT|${PORT}|g" "$NGINX_CONF"
   sudo ln -sf "$NGINX_CONF" "/etc/nginx/sites-enabled/${APP}"
   sudo rm -f /etc/nginx/sites-enabled/default || true
   sudo nginx -t && sudo systemctl reload nginx || true
