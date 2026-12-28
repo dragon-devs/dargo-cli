@@ -4,6 +4,7 @@ import chalk from 'chalk';
 import ora from 'ora';
 import fs from 'fs-extra';
 import { readConfig } from '../utils/config.js';
+import { runRemote } from '../utils/run.js';
 
 const ssh = new NodeSSH();
 
@@ -31,10 +32,7 @@ const cmd = new Command('restart')
         console.log(chalk.magenta(` RESTARTING ${cfg.app.pm2AppName} `));
         console.log(chalk.magenta('---------------------------------------------------'));
 
-        await ssh.execCommand(`pm2 restart ${cfg.app.pm2AppName}`, {
-            onStdout: (chunk) => process.stdout.write(chunk.toString('utf8')),
-            onStderr: (chunk) => process.stderr.write(chunk.toString('utf8'))
-        });
+        await runRemote(ssh, 'Restart', `pm2 restart ${cfg.app.pm2AppName}`);
 
         console.log(chalk.magenta('---------------------------------------------------'));
 

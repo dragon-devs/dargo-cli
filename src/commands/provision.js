@@ -5,6 +5,7 @@ import path from 'path';
 import chalk from 'chalk';
 import ora from 'ora';
 import { readConfig } from '../utils/config.js';
+import { runRemote } from '../utils/run.js';
 import { fileURLToPath } from 'url';
 
 const ssh = new NodeSSH();
@@ -60,12 +61,10 @@ const cmd = new Command('provision')
 
         const provisionSpinner = ora('Running remote provision script (requires sudo)...').start();
         provisionSpinner.stop();
-        await ssh.execCommand(
-            `bash /opt/dargo/provision.sh ${cfg.app.name} ${cfg.app.deployPath} ${cfg.app.port} ${forceFlag} "${email}"`,
-            {
-                onStdout: (chunk) => process.stdout.write(chunk.toString('utf8')),
-                onStderr: (chunk) => process.stderr.write(chunk.toString('utf8'))
-            }
+        await runRemote(
+            ssh,
+            'Provisioning',
+            `bash /opt/dargo/provision.sh ${cfg.app.name} ${cfg.app.deployPath} ${cfg.app.port} ${forceFlag} "${email}"`
         );
 
         console.log(chalk.magenta('---------------------------------------------------'));
