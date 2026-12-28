@@ -1,4 +1,5 @@
 import { program } from 'commander';
+import chalk from 'chalk';
 import initCmd from './commands/init.js';
 import provisionCmd from './commands/provision.js';
 import deployCmd from './commands/deploy.js';
@@ -29,4 +30,7 @@ program.addCommand(statusCmd);
 program.addCommand(restartCmd);
 program.addCommand(sshCmd);
 
-program.parse(process.argv);
+program.parseAsync(process.argv).catch((err) => {
+    console.error(chalk.red(`\n✖ ${err.message}`));
+    process.exit(1);
+});

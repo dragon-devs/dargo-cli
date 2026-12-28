@@ -7,6 +7,7 @@ import archiver from 'archiver';
 import chalk from 'chalk';
 import ora from 'ora';
 import { readConfig } from '../utils/config.js';
+import { runLocal, runRemote } from '../utils/run.js';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -110,7 +111,7 @@ const cmd = new Command('deploy')
                 }
 
                 const buildSpinner = ora(`Installing dependencies with ${pm}...`).start();
-                spawnSync(pm, installArgs, { stdio: 'inherit', shell: true, env: buildEnv });
+                runLocal('Dependency installation', pm, installArgs, { env: buildEnv });
                 buildSpinner.succeed('Dependencies installed');
             } else {
                 console.log(chalk.yellow('⚠ Skipping install (--no-install). Using existing node_modules.'));
@@ -118,7 +119,7 @@ const cmd = new Command('deploy')
 
             const compileSpinner = ora(`Building Next.js application with ${pm}...`).start();
             // npm run build / pnpm run build
-            spawnSync(pm, ['run', 'build'], { stdio: 'inherit', shell: true, env: buildEnv });
+            runLocal('Build', pm, ['run', 'build'], { env: buildEnv });
             compileSpinner.succeed('Build completed');
         } else {
             console.log(chalk.yellow('⚠ Skipping build (--no-build).'));
@@ -173,10 +174,12 @@ const cmd = new Command('deploy')
         console.log(chalk.magenta(' STARTING REMOTE RELEASE '));
         console.log(chalk.magenta('---------------------------------------------------'));
 
-        await ssh.execCommand(cmdStr, {
-            onStdout: (chunk) => process.stdout.write(chunk.toString('utf8')),
-            onStderr: (chunk) => process.stderr.write(chunk.toString('utf8'))
-        });
+        try {
+            await runRemote(ssh, 'Remote release', cmdStr);
+        } catch (err) {
+            await fs.remove(archivePath).catch(() => { });
+            throw err;
+        }
 
         console.log(chalk.magenta('---------------------------------------------------'));
 

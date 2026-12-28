@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { NodeSSH } from 'node-ssh';
 import { readConfig } from '../utils/config.js';
+import { runRemote } from '../utils/run.js';
 import fs from 'fs-extra';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -142,10 +143,7 @@ const cmd = new Command('rollback')
         console.log(chalk.magenta(' STARTING ROLLBACK '));
         console.log(chalk.magenta('---------------------------------------------------'));
 
-        await ssh.execCommand(cmdStr, {
-            onStdout: (chunk) => process.stdout.write(chunk.toString('utf8')),
-            onStderr: (chunk) => process.stderr.write(chunk.toString('utf8'))
-        });
+        await runRemote(ssh, 'Rollback', cmdStr);
         console.log(chalk.magenta('---------------------------------------------------'));
 
         const successSpinner = ora().start();

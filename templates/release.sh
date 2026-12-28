@@ -78,8 +78,9 @@ echo "== Reloading Nginx =="
 sudo systemctl reload nginx || sudo systemctl restart nginx
 
 echo "== Clearing memory and package caches =="
-sudo apt-get clean
-sudo sync
-echo 3 | sudo tee /proc/sys/vm/drop_caches
+# Best effort: containers and some VPS types do not allow dropping caches
+sudo apt-get clean || true
+sudo sync || true
+echo 3 | sudo tee /proc/sys/vm/drop_caches || true
 
 echo "== Deploy finished =="
